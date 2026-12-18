@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Probe-Build bei Pull Requests: baut nur, veröffentlicht NICHTS.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +14,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # Pro Zweig getrennt, damit ein Probe-Build keine laufende Veröffentlichung abbricht.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -25,12 +29,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Optional: Adresse des KI-Vermittlers (siehe docs/chatbot.md). Leer = Assistent
+          # arbeitet regelbasiert im Browser, ohne externen Dienst.
+          NEXT_PUBLIC_CHATBOT_API_URL: ${{ vars.CHATBOT_API_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./out
 
   deploy:
+    # Veröffentlicht wird nur nach einem Push auf main (bzw. manuellem Start).
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

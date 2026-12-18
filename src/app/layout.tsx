@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { HammerCursor } from "@/components/shared/HammerCursor";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { EasterEggProvider } from "@/components/shared/EasterEggProvider";
+import { Chatbot } from "@/components/chatbot/Chatbot";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -90,6 +91,7 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
+            <Chatbot />
           </EasterEggProvider>
         </ThemeProvider>
       </body>

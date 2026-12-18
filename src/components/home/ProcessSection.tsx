@@ -2,7 +2,7 @@ import { SectionHeading } from "@/components/shared/SectionHeading";
 import { ScrollReveal } from "@/components/shared/ScrollReveal";
 import { EasterEggSpot } from "@/components/shared/EasterEggSpot";
 
-const steps = [
+export const steps = [
   {
     number: "01",
     title: "Anfrage senden",

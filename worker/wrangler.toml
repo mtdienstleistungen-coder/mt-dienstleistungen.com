@@ -1,0 +1,13 @@
+# Konfiguration für den optionalen KI-Vermittler (Cloudflare Worker).
+# Anleitung: docs/chatbot.md. Den API-Schlüssel NICHT hier eintragen, sondern
+# mit "npx wrangler secret put ANTHROPIC_API_KEY" als Secret hinterlegen.
+
+name = "mt-chatbot-proxy"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Nur diese Website-Adressen dürfen den Worker aufrufen (kommagetrennt).
+ALLOWED_ORIGINS = "https://www.mt-dienstleistungen.com,https://mt-dienstleistungen.com"
+# Sparsames, schnelles Modell. Bei Bedarf austauschbar.
+MODEL = "claude-haiku-5-5"

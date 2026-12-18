@@ -62,7 +62,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-border/10">
-        <div className="container-page flex flex-col items-center justify-between gap-4 py-6 text-xs text-text/50 sm:flex-row">
+        <div className="container-page flex flex-col items-center justify-between gap-4 py-6 text-xs text-text/50 sm:flex-row sm:pr-24 min-[1400px]:pr-8">
           <p>
             &copy; {new Date().getFullYear()} {company.name}. Alle Rechte vorbehalten.
           </p>
