@@ -31,6 +31,9 @@
     phone: "+4915901055517",
     phoneDisplay: "0159 01055517",
     email: "mtdienstleistungen@outlook.de",
+    // WhatsApp-Nummer im internationalen Format ohne "+" und Leerzeichen.
+    // Leer lassen = kein WhatsApp-Button. Die Nummer muss bei WhatsApp angemeldet sein.
+    whatsapp: "4915901055517",
     foundedYear: "2026",
     objects: "15",
 
@@ -124,11 +127,13 @@
 
   var ACT_PHONE = { label: "Anrufen: " + CONFIG.phoneDisplay, href: "tel:" + CONFIG.phone };
   var ACT_MAIL = { label: "E-Mail schreiben", href: "mailto:" + CONFIG.email };
+  var ACT_WA = CONFIG.whatsapp ? { label: "WhatsApp schreiben", href: "https://wa.me/" + CONFIG.whatsapp, external: true } : null;
+  var ACT_REQUEST = { label: "Anfrage vorbereiten", flow: "request" };
   var ACT_CONTACT = { label: CONFIG.formWorks ? "Zum Kontaktformular" : "Zum Kontaktbereich", href: "#kontakt" };
   var ACT_SERVICES = { label: "Alle Leistungen ansehen", href: "#leistungen" };
-  var CONTACT_ACTIONS = [ACT_PHONE, ACT_MAIL, ACT_CONTACT];
+  var CONTACT_ACTIONS = [ACT_REQUEST, ACT_PHONE, ACT_WA, ACT_MAIL, CONFIG.formWorks ? ACT_CONTACT : null].filter(Boolean);
 
-  var TOPICS = ["Welche Leistungen bieten Sie an?", "Wo sind Sie tätig?", "Wie läuft ein Auftrag ab?", "Wie erreiche ich Sie?"];
+  var TOPICS = ["Welche Leistungen bieten Sie an?", "Wo sind Sie tätig?", "Wie läuft ein Auftrag ab?", "Wie erreiche ich Sie?", "Anfrage vorbereiten"];
 
   var WAYS = CONFIG.formWorks ? "telefonisch, per E-Mail oder über das Kontaktformular" : "telefonisch oder per E-Mail";
 
@@ -141,7 +146,7 @@
     }
     if (s.note) lines.push("", "Hinweis: " + s.note);
     lines.push("", "Ob Ihr konkretes Anliegen dazu passt, klären wir gern persönlich.");
-    return { text: lines.join("\n"), actions: [ACT_SERVICES, ACT_PHONE, ACT_CONTACT], suggestions: ["Was kostet das?", "Wo sind Sie tätig?"] };
+    return { text: lines.join("\n"), actions: [{ label: "Anfrage vorbereiten", flow: "request", service: s.title }, ACT_SERVICES, ACT_PHONE], suggestions: ["Was kostet das?", "Wo sind Sie tätig?"] };
   }
 
   function servicesOverview() {
@@ -159,7 +164,7 @@
         "Telefon: " + CONFIG.phoneDisplay,
         "E-Mail: " + CONFIG.email,
         "Adresse: " + CONFIG.street + ", " + CONFIG.zip + " " + CONFIG.city, "",
-        "Am einfachsten rufen Sie kurz an oder schreiben eine E-Mail mit einer Beschreibung Ihres Anliegens."
+        "Am einfachsten rufen Sie kurz an – oder Sie bereiten hier im Chat eine Anfrage vor, die Sie per E-Mail oder WhatsApp absenden."
       ].join("\n"),
       actions: CONTACT_ACTIONS
     };
@@ -171,7 +176,7 @@
         "Wir sind in " + CONFIG.region + " im Einsatz. Unser Sitz ist in " + CONFIG.city + ".", "",
         "Ob Ihr Ort noch dazu gehört, bestätigen wir Ihnen am besten kurz persönlich – nennen Sie uns einfach die Adresse oder den Ort."
       ].join("\n"),
-      actions: [{ label: "Einsatzgebiet ansehen", href: "#einsatzgebiet" }, ACT_PHONE, ACT_MAIL],
+      actions: [{ label: "Einsatzgebiet ansehen", href: "#einsatzgebiet" }, ACT_REQUEST, ACT_PHONE],
       suggestions: ["Welche Leistungen bieten Sie an?", "Wie läuft ein Auftrag ab?"]
     };
   }
@@ -179,7 +184,7 @@
   function processReply() {
     var lines = ["So läuft ein Auftrag ab:", ""];
     getSteps().forEach(function (s, i) { lines.push((i + 1) + ". " + s.title + ": " + s.text); });
-    return { text: lines.join("\n"), actions: [{ label: "Ablauf ansehen", href: "#ablauf" }, ACT_PHONE, ACT_CONTACT], suggestions: ["Wie erreiche ich Sie?", "Was kostet das?"] };
+    return { text: lines.join("\n"), actions: [{ label: "Ablauf ansehen", href: "#ablauf" }, ACT_REQUEST, ACT_PHONE], suggestions: ["Wie erreiche ich Sie?", "Was kostet das?"] };
   }
 
   function priceReply() {
@@ -198,7 +203,7 @@
         "Über Termine und kurzfristige Verfügbarkeit kann ich hier keine Auskunft geben, da ich keinen Einblick in die aktuelle Planung habe.", "",
         "Bitte fragen Sie direkt an – am schnellsten telefonisch. Nennen Sie dabei am besten Ihren Wunschzeitraum."
       ].join("\n"),
-      actions: [ACT_PHONE, ACT_MAIL, ACT_CONTACT]
+      actions: CONTACT_ACTIONS
     };
   }
 
@@ -229,7 +234,7 @@
         "Alle Informationen zu Paketen, Leistungen und Preisen werden in Kürze veröffentlicht; Preise kann ich daher noch nicht nennen.", "",
         "Wenn Sie sich schon jetzt informieren möchten: Wir beraten Sie gern unverbindlich – " + WAYS + "."
       ].join("\n"),
-      actions: [{ label: "Zur Abo-Ankündigung", href: "#abo" }, ACT_PHONE, ACT_MAIL]
+      actions: [{ label: "Zur Abo-Ankündigung", href: "#abo" }, ACT_PHONE, ACT_WA, ACT_MAIL].filter(Boolean)
     };
   }
 
@@ -239,7 +244,7 @@
         "Parkettverlegung gehört nicht zu unseren aufgeführten Leistungen.", "",
         "Bei den Fußbodenlegearbeiten nennen wir Laminat, Vinyl- und Designbeläge, Teppichboden sowie Kork- und Linoleumbeläge."
       ].join("\n"),
-      actions: [ACT_SERVICES, ACT_PHONE, ACT_CONTACT]
+      actions: [ACT_SERVICES, ACT_REQUEST, ACT_PHONE]
     };
   }
 
@@ -249,7 +254,7 @@
         "Das ist auf dieser Seite nicht als eigene Leistung aufgeführt.", "",
         "Arbeiten an Elektro-, Gas-, Heizungs- und Wasserleitungen sowie an tragenden Bauteilen gehören nicht zu unseren Leistungen – dafür ist ein entsprechender Fachbetrieb zuständig. Bei anderen Wünschen fragen Sie am besten kurz an, dann sagen wir Ihnen ehrlich, ob wir helfen können."
       ].join("\n"),
-      actions: [ACT_SERVICES, ACT_PHONE, ACT_CONTACT]
+      actions: [ACT_SERVICES, ACT_REQUEST, ACT_PHONE]
     };
   }
 
@@ -259,7 +264,7 @@
         CONFIG.company + " wurde " + CONFIG.foundedYear + " von " + CONFIG.person + " in " + CONFIG.city + " gegründet. Er betreut Privatkunden, Unternehmen und Hausverwaltungen persönlich und ist Ihr direkter Ansprechpartner. Aktuell betreut das Unternehmen " + CONFIG.objects + " Objekte.", "",
         "Mehr finden Sie im Bereich „Über uns“."
       ].join("\n"),
-      actions: [{ label: "Über uns", href: "#ueber-uns" }, ACT_PHONE, ACT_CONTACT]
+      actions: [{ label: "Über uns", href: "#ueber-uns" }, ACT_REQUEST, ACT_PHONE]
     };
   }
 
@@ -347,7 +352,7 @@
   // Optionaler KI-Vermittler
   // ---------------------------------------------------------------------------
 
-  var PLACEHOLDERS = { KONTAKT: ACT_CONTACT, TELEFON: ACT_PHONE, MAIL: ACT_MAIL, LEISTUNGEN: ACT_SERVICES };
+  var PLACEHOLDERS = { KONTAKT: ACT_CONTACT, TELEFON: ACT_PHONE, MAIL: ACT_MAIL, LEISTUNGEN: ACT_SERVICES, ANFRAGE: ACT_REQUEST, WHATSAPP: ACT_WA };
 
   function parseRemote(raw) {
     var actions = [];
@@ -473,9 +478,20 @@
       var row = el("div", { class: "mtc-row" }, [el("div", { class: "mtc-bubble", text: reply.text })]);
       if (reply.actions && reply.actions.length) {
         var acts = el("div", { class: "mtc-actions" });
-        reply.actions.forEach(function (a) {
-          var link = el("a", { class: "mtc-action", href: a.href, text: a.label });
-          link.addEventListener("click", function () { setOpen(false, false); });
+        reply.actions.filter(Boolean).forEach(function (a) {
+          if (a.flow) {
+            // Führt durch eine kurze Abfrage im Chat (siehe startRequest).
+            var btn = el("button", { type: "button", class: "mtc-action", text: a.label });
+            btn.addEventListener("click", function () { startRequest(a.service); });
+            acts.appendChild(btn);
+            return;
+          }
+          var attrs = { class: "mtc-action", href: a.href, text: a.label };
+          if (a.external) { attrs.target = "_blank"; attrs.rel = "noopener noreferrer"; }
+          var link = el("a", attrs);
+          // Nur Sprungmarken auf der Seite schließen das Fenster; E-Mail,
+          // WhatsApp und Telefon lassen den Chat geöffnet.
+          if (a.href.charAt(0) === "#") link.addEventListener("click", function () { setOpen(false, false); });
           acts.appendChild(link);
         });
         row.appendChild(acts);
@@ -502,9 +518,103 @@
       scrollLog();
     }
 
+    // -----------------------------------------------------------------
+    // Anfrage vorbereiten: kurze Abfrage im Chat, am Ende eine fertige
+    // Nachricht für E-Mail oder WhatsApp. Die Angaben bleiben auf dem Gerät
+    // (auch im KI-Modus: sie gehen nie an den Vermittler) und verlassen es
+    // erst, wenn der Besucher selbst in seiner E-Mail-App/WhatsApp absendet.
+    // -----------------------------------------------------------------
+    var flow = null;
+    var SKIP = "Überspringen", CANCEL = "Abbrechen", OTHER = "Sonstige Anfrage";
+
+    function endFlow() { flow = null; input.placeholder = "Ihre Frage …"; }
+
+    function wantsRequest(n) {
+      return ["anfrage stellen", "anfrage vorbereiten", "anfrage senden", "anfrage schreiben", "kontakt aufnehmen", "neue anfrage"].some(function (k) { return n.indexOf(normalize(k)) !== -1; });
+    }
+
+    function flowAsk(step) {
+      flow.step = step;
+      input.placeholder = "Ihre Antwort …";
+      if (step === "service") {
+        var chips = getServices().map(function (s) { return s.title; }).concat([OTHER, CANCEL]);
+        addBot({ text: "Welche Leistung interessiert Sie?", suggestions: chips });
+      } else if (step === "place") {
+        addBot({ text: "In welchem Ort oder Stadtteil sollen die Arbeiten stattfinden?", suggestions: [CANCEL] });
+      } else if (step === "desc") {
+        addBot({ text: "Beschreiben Sie bitte kurz, was gemacht werden soll (z. B. Größe, Zeitraum, Besonderheiten).", suggestions: [SKIP, CANCEL] });
+      } else {
+        addBot({ text: "Wie dürfen wir Sie ansprechen? (Name, optional)", suggestions: [SKIP, CANCEL] });
+      }
+    }
+
+    function startRequest(service) {
+      flow = { step: "", data: { service: service || "", place: "", desc: "", name: "" } };
+      addBot({ text: "Gern bereite ich Ihre Anfrage vor. Sie senden sie anschließend selbst per E-Mail oder WhatsApp an uns – bis dahin bleiben Ihre Angaben auf Ihrem Gerät. Mit „Abbrechen“ können Sie jederzeit aufhören." });
+      flowAsk(service ? "place" : "service");
+      if (panel.hidden) setOpen(true, false);
+      input.focus({ preventScroll: true });
+    }
+
+    function finishRequest() {
+      var d = flow.data;
+      endFlow();
+      var body = ["Guten Tag,", "", "ich interessiere mich für folgende Leistung: " + d.service, "Ort: " + d.place];
+      if (d.desc) body.push("Beschreibung: " + d.desc);
+      body.push("", "Bitte melden Sie sich bei mir.", "", "Mit freundlichen Grüßen");
+      if (d.name) body.push(d.name);
+      var plain = body.join("\n");
+      var subject = "Anfrage: " + d.service + " – " + d.place;
+      var actions = [
+        { label: "Per E-Mail senden", href: "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body.join("\r\n")) },
+        ACT_WA ? { label: "Per WhatsApp senden", href: ACT_WA.href + "?text=" + encodeURIComponent(plain), external: true } : null,
+        ACT_PHONE
+      ].filter(Boolean);
+      addBot({
+        text: "Ihre Anfrage ist vorbereitet. Mit den Schaltflächen öffnet sich eine fertige Nachricht in Ihrer E-Mail-App bzw. in WhatsApp. Dort können Sie sie noch ändern, Ihre Telefonnummer ergänzen und selbst absenden – erst dann geht sie an uns.\n\nVorschau:\n" + plain,
+        actions: actions,
+        suggestions: ["Neue Anfrage"]
+      });
+    }
+
+    function handleFlow(text) {
+      var n = normalize(text);
+      if (["abbrechen", "stopp", "stop", "zuruck", "beenden"].indexOf(n) !== -1) {
+        endFlow();
+        addBot({ text: "Kein Problem, ich habe die Anfrage verworfen. Wobei kann ich sonst helfen?", suggestions: TOPICS });
+        return;
+      }
+      var d = flow.data, skip = n === normalize(SKIP);
+      if (flow.step === "service") {
+        var found = null, bestHits = 0;
+        getServices().forEach(function (s) {
+          var hits = normalize(s.title) === n ? 99 : countHits(n, SERVICE_KEYWORDS[s.key] || []);
+          if (hits > bestHits) { bestHits = hits; found = s.title; }
+        });
+        d.service = found || (n === normalize(OTHER) ? OTHER : "Sonstiges: " + text);
+        flowAsk("place");
+      } else if (flow.step === "place") {
+        d.place = text;
+        flowAsk("desc");
+      } else if (flow.step === "desc") {
+        d.desc = skip ? "" : text;
+        flowAsk("name");
+      } else {
+        d.name = skip ? "" : text;
+        finishRequest();
+      }
+    }
+
     function send(raw) {
       var text = String(raw).trim().slice(0, MAX_INPUT);
       if (!text || pending) return;
+      if (flow || wantsRequest(normalize(text))) {
+        addUser(text);
+        input.value = "";
+        sendBtn.disabled = true;
+        if (flow) handleFlow(text); else startRequest();
+        return;
+      }
       history.push({ role: "user", content: text });
       addUser(text);
       input.value = "";

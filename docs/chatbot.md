@@ -40,6 +40,13 @@ Bedienung: dezenter runder Button unten rechts, Fenster nur auf Klick, ohne Hint
 
 **Pflege:** Ändern sich Kontaktdaten, Adresse oder Abo-Angaben, `CONFIG` bzw. die Texte in `chatbot/chatbot.js` mit anpassen. Leistungstexte und Ablauf werden automatisch aus der Seite gelesen.
 
+## Anfrage vorbereiten und WhatsApp
+
+- Im Chat führt der Button „Anfrage vorbereiten“ (oder ein Satz wie „Ich möchte eine Anfrage stellen“) durch vier kurze Fragen: Leistung, Ort, Beschreibung, Name (optional). Am Ende entsteht eine fertige Nachricht mit Vorschau.
+- Mit „Per E-Mail senden“ öffnet sich die E-Mail-App des Besuchers mit fertigem Betreff und Text an Ihre Adresse, mit „Per WhatsApp senden“ ein Chat mit Ihrer Nummer. Der Besucher kann den Text noch ändern und sendet selbst ab.
+- **Datenschutz:** Die Angaben bleiben auf dem Gerät des Besuchers, bis er selbst sendet. Sie gehen nie an einen Server der Seite und auch bei Stufe 2 (KI) nie an den Vermittler. Die Nachricht, die der Besucher dann selbst an Sie schickt, ist eine normale E-Mail/WhatsApp-Nachricht an Sie; WhatsApp gehört zu Meta – wer das nicht möchte, nutzt E-Mail oder Telefon.
+- **WhatsApp-Nummer:** `CONFIG.whatsapp` in `chatbot/chatbot.js` (Format ohne „+“, z. B. `4915901055517`). Leer lassen = kein WhatsApp-Button. Die Nummer muss bei WhatsApp angemeldet sein; am besten mit dem eigenen Handy testen. Für Geschäftsnutzung empfiehlt sich die kostenlose App „WhatsApp Business“.
+
 ## Wichtig: Kontaktformular
 
 Das Formular in `index.html` verschickt aktuell **nichts**: Beim Absenden erscheint nur der Text „Vorschau: … wird noch nichts verschickt“. Der Chat verweist deshalb auf **Telefon und E-Mail** (Schalter `CONFIG.formWorks = false`). Sobald das Formular wirklich sendet, den Schalter auf `true` setzen.

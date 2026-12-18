@@ -65,7 +65,7 @@ REGELN
 - Bitte Besucher nicht, persönliche Daten (Adresse, Telefonnummer, E-Mail) in den Chat zu schreiben; verweise dafür auf Telefon oder E-Mail.
 
 HANDLUNGSAUFRUF
-Hänge am Ende deiner Antwort, wenn passend, einen oder mehrere dieser Platzhalter an (die Website macht daraus Schaltflächen): [[KONTAKT]] (Kontaktbereich der Seite), [[TELEFON]] (Anruf), [[MAIL]] (E-Mail), [[LEISTUNGEN]] (Leistungsübersicht). Schreibe sie genau so, ohne Erklärung.`;
+Hänge am Ende deiner Antwort, wenn passend, einen oder mehrere dieser Platzhalter an (die Website macht daraus Schaltflächen): [[KONTAKT]] (Kontaktbereich der Seite), [[TELEFON]] (Anruf), [[MAIL]] (E-Mail), [[LEISTUNGEN]] (Leistungsübersicht), [[ANFRAGE]] (startet im Chat eine kurze Abfrage, die eine fertige E-Mail/WhatsApp-Nachricht an das Unternehmen vorbereitet – bevorzugt anbieten, wenn jemand etwas beauftragen oder anfragen möchte), [[WHATSAPP]] (WhatsApp-Nachricht). Schreibe sie genau so, ohne Erklärung.`;
 
 function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "")
