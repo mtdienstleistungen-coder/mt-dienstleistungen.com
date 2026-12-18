@@ -742,7 +742,23 @@ var IMGS={"boden-rueckbau": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD
     var bad=[].slice.call(form.querySelectorAll('[required]')).filter(function(f){return f.type==='checkbox'?!f.checked:!f.value.trim()||(f.type==='email'&&!/^\S+@\S+\.\S+$/.test(f.value));});
     note.hidden=false;
     if(bad.length){note.textContent='Bitte füllen Sie alle Pflichtfelder (*) aus und bestätigen Sie die Datenschutzerklärung.';bad[0].focus();return;}
-    note.textContent='Vorschau: Das Formular ist vollständig ausgefüllt. In dieser Entwurfsansicht wird noch nichts verschickt – auf der Live-Seite geht die Anfrage wie bisher an MT Dienstleistungen.';
+    // Versand über Web3Forms (kostenloser Formular-Dienst, schickt die Anfrage als E-Mail an MT Dienstleistungen).
+    // Den Zugangsschlüssel ("Access Key") bekommt man kostenlos auf web3forms.com – er ist öffentlich vorgesehen.
+    var ACCESS_KEY='aa63034f-4366-4133-bd97-efc917f36eae';
+    var fallback='Das Senden hat leider nicht geklappt. Bitte rufen Sie uns an (0159 01055517) oder schreiben Sie an mtdienstleistungen@outlook.de.';
+    if(ACCESS_KEY.indexOf('HIER')===0){note.textContent=fallback;return;}
+    var btn=form.querySelector('button[type=submit]');btn.disabled=true;note.textContent='Wird gesendet …';
+    var data={access_key:ACCESS_KEY,subject:'Neue Anfrage über die Website',from_name:'Website MT Dienstleistungen',
+      name:form.elements.name.value,telefon:form.elements.telefon.value,email:form.elements.email.value,
+      leistung:form.elements.leistung.value,nachricht:form.elements.nachricht.value,botcheck:''};
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.success){form.reset();note.textContent='Vielen Dank! Ihre Anfrage ist bei uns angekommen. Wir melden uns schnellstmöglich bei Ihnen.';}
+        else{note.textContent=fallback;}
+      })
+      .catch(function(){note.textContent=fallback;})
+      .then(function(){btn.disabled=false;});
   });
 
   // Dezente Kartengrafik (Platzhalter, Link öffnet Google Maps)
